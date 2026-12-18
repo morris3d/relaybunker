@@ -42,6 +42,7 @@ jobs:
           if [ ! -d ios/App ]; then
             npx cap add ios
           fi
+          test -d ios/App/App.xcworkspace
 
       - name: Generate icons and splash
         run: npx @capacitor/assets generate

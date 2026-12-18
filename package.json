@@ -17,6 +17,7 @@
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
     "serve": "^14.2.4"
   },
   "engines": {
