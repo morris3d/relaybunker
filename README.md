@@ -1,4 +1,4 @@
-# Relay Bunker
+# Relay Bunker V1
 
 A single-file HTML5 canvas game about holding the perimeter against escalating waves. This repo wraps it in a **Capacitor** iOS app and includes a GitHub Actions workflow that builds an unsigned IPA using the same approach as the `scrap-yard-app` project: add the Capacitor iOS platform, build the `.app` with `xcodebuild`, and package it into an IPA.
 
