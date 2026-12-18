@@ -39,10 +39,10 @@ jobs:
 
       - name: Add iOS platform
         run: |
-          if [ ! -d ios/App ]; then
-            npx cap add ios
+          if [ ! -f ios/App/App.xcodeproj/project.pbxproj ]; then
+            npx cap add ios || true
           fi
-          test -d ios/App/App.xcworkspace
+          test -f ios/App/App.xcodeproj/project.pbxproj
 
       - name: Generate icons and splash
         run: npx @capacitor/assets generate

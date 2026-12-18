@@ -2,8 +2,14 @@
 set -euo pipefail
 
 BUNDLE_ID="${BUNDLE_ID:-com.relaybunker.app}"
-SCHEME="${SCHEME:-App}"
-WORKSPACE="${WORKSPACE:-ios/App/App.xcworkspace}"
+TARGET="${TARGET:-App}"
+PROJECT="${PROJECT:-ios/App/App.xcodeproj}"
+
+if [[ -f "ios/App/App.xcworkspace" ]]; then
+  XCODE_ARGS=(-workspace "ios/App/App.xcworkspace")
+else
+  XCODE_ARGS=(-project "$PROJECT")
+fi
 TEMP_DIR="${RUNNER_TEMP:-$PWD/build}"
 DERIVED="$TEMP_DIR/DerivedData"
 ARCHIVE="$TEMP_DIR/RelayBunker.xcarchive"
@@ -74,8 +80,8 @@ if [[ "$has_signing" == true ]]; then
 PLIST
 
   xcodebuild \
-    -workspace "$WORKSPACE" \
-    -scheme "$SCHEME" \
+    "${XCODE_ARGS[@]}" \
+    -target "$TARGET" \
     -configuration Release \
     -sdk iphoneos \
     -destination 'generic/platform=iOS' \
@@ -98,8 +104,8 @@ else
   echo "==> Building unsigned app (validation artifact only)"
 
   xcodebuild \
-    -workspace "$WORKSPACE" \
-    -scheme "$SCHEME" \
+    "${XCODE_ARGS[@]}" \
+    -target "$TARGET" \
     -configuration Release \
     -sdk iphoneos \
     -destination 'generic/platform=iOS' \

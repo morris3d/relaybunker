@@ -55,7 +55,7 @@ Then add the signing secrets (optional) and run the workflow below.
 
 ## Build an iOS app with GitHub Actions
 
-iOS builds must run on macOS. The workflow uses GitHub's `macos-latest` runner, so your Windows machine only needs to push the repo.
+iOS builds must run on macOS. The workflow uses GitHub's `macos-latest` runner, so your Windows machine only needs to push the repo. Windows is fine for editing and `npm start` web preview, but it cannot run the iOS build script or produce an IPA.
 
 1. Push this project to a GitHub repository.
 2. In GitHub, go to **Actions → Build iOS → Run workflow**.
