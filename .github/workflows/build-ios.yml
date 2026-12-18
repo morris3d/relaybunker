@@ -1,0 +1,70 @@
+name: Build iOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build iOS app
+    runs-on: macos-latest
+    timeout-minutes: 60
+
+    env:
+      TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+      CERT_P12: ${{ secrets.CERT_P12_BASE64 }}
+      CERT_PASSWORD: ${{ secrets.CERT_PASSWORD }}
+      PROFILE_BASE64: ${{ secrets.PROVISIONING_PROFILE_BASE64 }}
+      PROFILE_NAME: ${{ secrets.PROVISIONING_PROFILE_NAME }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Add iOS platform
+        run: |
+          if [ ! -d ios/App ]; then
+            npx cap add ios
+          fi
+
+      - name: Generate icons and splash
+        run: npx @capacitor/assets generate
+
+      - name: Sync web assets
+        run: npx cap sync ios
+
+      - name: Read bundle ID from Capacitor config
+        run: echo "BUNDLE_ID=$(python3 -c 'import json; print(json.load(open("capacitor.config.json"))["appId"])')" >> "$GITHUB_ENV"
+
+      - name: Build archive and export IPA
+        run: bash scripts/build-ios.sh
+
+      - name: Upload signed IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: RelayBunker-IPA
+          path: ${{ runner.temp }}/export/*.ipa
+          if-no-files-found: ignore
+
+      - name: Upload unsigned build
+        uses: actions/upload-artifact@v4
+        with:
+          name: RelayBunker-unsigned
+          path: ${{ runner.temp }}/export/unsigned/*.zip
+          if-no-files-found: ignore

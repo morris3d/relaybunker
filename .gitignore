@@ -1,0 +1,17 @@
+node_modules/
+build/
+export/
+DerivedData/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.log
+
+# Generated iOS build output (the ios/ project itself can be committed if you prefer)
+ios/App/build/
+ios/App/Pods/
+ios/App/App/public/
+ios/App/App.xcworkspace/xcuserdata/
+ios/App/App.xcodeproj/xcuserdata/
+ios/*.xcodeproj/xcuserdata/

@@ -1,0 +1,25 @@
+{
+  "name": "relaybunker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Relay Bunker - a canvas arcade survival game packaged for iOS with Capacitor.",
+  "scripts": {
+    "start": "serve www",
+    "cap.sync": "cap sync",
+    "cap.add.ios": "cap add ios",
+    "cap.open.ios": "cap open ios",
+    "assets": "capacitor-assets generate",
+    "build:ios": "cap build ios --sync"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0",
+    "serve": "^14.2.4"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
