@@ -14,16 +14,9 @@ concurrency:
 
 jobs:
   build:
-    name: Build iOS app
-    runs-on: macos-latest
+    name: Build unsigned IPA
+    runs-on: macos-15
     timeout-minutes: 60
-
-    env:
-      TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
-      CERT_P12: ${{ secrets.CERT_P12_BASE64 }}
-      CERT_PASSWORD: ${{ secrets.CERT_PASSWORD }}
-      PROFILE_BASE64: ${{ secrets.PROVISIONING_PROFILE_BASE64 }}
-      PROFILE_NAME: ${{ secrets.PROVISIONING_PROFILE_NAME }}
 
     steps:
       - name: Checkout
@@ -37,35 +30,39 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Add iOS platform
+      - name: Add and sync iOS platform
         run: |
           if [ ! -f ios/App/App.xcodeproj/project.pbxproj ]; then
             npx cap add ios || true
           fi
+          npx cap sync ios
           test -f ios/App/App.xcodeproj/project.pbxproj
 
       - name: Generate icons and splash
         run: npx @capacitor/assets generate
 
-      - name: Sync web assets
-        run: npx cap sync ios
+      - name: Build unsigned .app
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
 
-      - name: Read bundle ID from Capacitor config
-        run: echo "BUNDLE_ID=$(python3 -c 'import json; print(json.load(open("capacitor.config.json"))["appId"])')" >> "$GITHUB_ENV"
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r RelayBunker.ipa Payload
 
-      - name: Build archive and export IPA
-        run: bash scripts/build-ios.sh
-
-      - name: Upload signed IPA
+      - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: RelayBunker-IPA
-          path: ${{ runner.temp }}/export/*.ipa
-          if-no-files-found: ignore
-
-      - name: Upload unsigned build
-        uses: actions/upload-artifact@v4
-        with:
-          name: RelayBunker-unsigned
-          path: ${{ runner.temp }}/export/unsigned/*.zip
-          if-no-files-found: ignore
+          name: RelayBunker-Unsigned-IPA
+          path: RelayBunker.ipa
+          if-no-files-found: error

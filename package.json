@@ -8,16 +8,15 @@
     "cap.sync": "cap sync",
     "cap.add.ios": "cap add ios",
     "cap.open.ios": "cap open ios",
-    "assets": "capacitor-assets generate",
-    "build:ios": "cap build ios --sync"
+    "assets": "capacitor-assets generate"
   },
   "dependencies": {
-    "@capacitor/core": "^9.2.0"
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^9.2.0",
-    "@capacitor/ios": "^9.2.0",
     "serve": "^14.2.4"
   },
   "engines": {
